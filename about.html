@@ -20,8 +20,10 @@ intended, or opens an issue if it is clearly a bug.</p></section>
 <div class="tbl-wrap"><table><thead><tr><th>Light</th><th>Meaning</th><th>Benchmark afterwards</th></tr></thead>
 <tbody><tr><td><span class="badge b-green" title="bitwise identical"><span class="i" aria-hidden="true">✓</span>Green</span></td><td>bitwise identical</td><td>unchanged</td></tr><tr><td><span class="badge b-yellow" title="differs, within tolerance"><span class="i" aria-hidden="true">≈</span>Yellow</span></td><td>differs, within tolerance</td><td>replaced by this run&#x27;s output</td></tr><tr><td><span class="badge b-red" title="beyond tolerance"><span class="i" aria-hidden="true">✕</span>Red</span></td><td>beyond tolerance</td><td>replaced (the old one is archived)</td></tr><tr><td><span class="badge b-black" title="did not build / crashed / no output"><span class="i" aria-hidden="true">⊘</span>Black</span></td><td>did not build / crashed / no output</td><td>unchanged (nothing to promote)</td></tr><tr><td><span class="badge b-new" title="baseline (no comparison)"><span class="i" aria-hidden="true">★</span>New</span></td><td>baseline (no comparison)</td><td>this run&#x27;s output</td></tr></tbody></table></div>
 <p>A test is reproducible if it is <b>bitwise identical</b>, or <b>within tolerance</b>: every
-variable's maximum relative error is at or below the test's tolerance (default 10<sup>-10</sup>;
-DiskGalaxy 1%, as its particles are not bitwise reproducible on GPUs). Beyond tolerance, NaNs, a
+variable's maximum relative error is at or below its tolerance (default 10<sup>-10</sup>).
+DiskGalaxy is not bitwise reproducible on GPUs, so it has 1% for hydro/MHD fields and 5% for
+particle data and particle-deposited fields. Run pages list the tolerance for each variable.
+Beyond tolerance, NaNs, a
 missing variable or a different grid structure is red. There is no rerun: a test that stops
 being reproducible is a failure to look at. Lights are shown with an icon as well as a colour.</p></section>
 <section class="card prose"><h2>Reading the dashboard</h2>
