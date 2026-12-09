@@ -11,9 +11,15 @@ exclude = []
 
 # Per-test overrides beat the ini's tolerance keys. A difference within a test's tolerance
 # is yellow (nightly) / "same" (scan); beyond it is red / a break to inspect.
+#   rel_tol / abs_tol                    grid variables (fcompare)
+#   particle_rel_tol / particle_abs_tol  particle data (particle_compare)
+#   var_rel_tol = { "<glob>" = tol }     per variable, by name; first match wins over the above
 [tests."DiskGalaxy-GPU"]
-rel_tol = 1e-2           # 1%: particle positions differ run to run by up to ~2e-3 (GPU atomics)
-particle_rel_tol = 1e-2
+# Not bitwise reproducible on GPUs (atomics in particle deposition). Run-to-run noise seen in
+# scan #2484..#2497: hydro/MHD <= ~1e-4, particles <= ~0.2%. #2470 shifted it by 1.1e-3 / 1.03%.
+rel_tol = 2e-3                             # hydro/MHD grid fields
+particle_rel_tol = 5e-3                    # particle data
+var_rel_tol = { "particle.*" = 5e-3 }      # particle-deposited grid fields
 
 [fcompare]
 rebuild = false      # true: rebuild fcompare/particle_compare from amrex/ every run
@@ -32,7 +38,7 @@ max_wait_s = 14400
 
 [retention]
 archive_days = 30    # replaced benchmarks
-runs_days = 7        # run logs (plotfiles are removed after compare+promote)
+runs_days = 7        # not enforced yet: runs/ is never pruned (plotfiles are removed after compare+promote)
 pages_days = 180     # per-run pages on GitHub Pages
 
 [slack]
@@ -51,6 +57,7 @@ subdir = ""
 legacy_index = "https://quokka-astro.github.io/regression-testing-results/"
 
 [agent]
+# Informational: nightly.sh runs the agent on red/black with a 30-min limit (--no-agent to skip).
 enabled = true
 trigger = ["red", "black"]
 timeout_min = 30
