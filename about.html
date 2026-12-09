@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><title>About · Quokka nightly regression</title><link rel="stylesheet" href="assets/style.css"></head><body><div class="wrap"><header class="top"><h1>About this dashboard</h1><nav><a href="index.html">← Dashboard</a></nav></header>
+<section class="card prose"><h2>How it works</h2>
+<p>Every night at 04:00 (Canberra time) a GPU machine checks out the latest commit of
+<a href="https://github.com/quokka-astro/quokka/tree/development"><code>development</code></a>, builds every GPU test in
+<a href="https://github.com/quokka-astro/quokka/blob/development/regression/quokka-tests.ini"><code>regression/quokka-tests.ini</code></a>
+inside the Quokka CUDA container, runs each one, and compares its <b>last plotfile</b> with that
+test's <b>benchmark</b> using AMReX <code>fcompare</code> (and <code>particle_compare</code> for
+particle tests). The step numbers of the two plotfiles need not match; steps, simulation times and
+the relative time difference are shown so that timestep drift is visible.</p>
+<p><b>The benchmark is always rolled forward.</b> The benchmark is the output of the previous
+night, so each night only flags what changed since the previous one; a change is reported once,
+on the night it lands, and becomes the new reference afterwards.</p>
+<p>When a test fails (red or black) but was fine the previous night, the PRs merged in between
+are <b>bisected</b>: only the failing test is rebuilt and run at the PRs in between, to name the
+PR that broke it. If no PR was merged, the failure means the test is not reproducible from run to
+run. An automated agent then reads the breaking PR's diff and reports whether the change looks
+intended, or opens an issue if it is clearly a bug.</p></section>
+<section class="card prose"><h2>Lights</h2>
+<div class="tbl-wrap"><table><thead><tr><th>Light</th><th>Meaning</th><th>Benchmark afterwards</th></tr></thead>
+<tbody><tr><td><span class="badge b-green" title="bitwise identical"><span class="i" aria-hidden="true">✓</span>Green</span></td><td>bitwise identical</td><td>unchanged</td></tr><tr><td><span class="badge b-yellow" title="differs, within tolerance"><span class="i" aria-hidden="true">≈</span>Yellow</span></td><td>differs, within tolerance</td><td>replaced by this run&#x27;s output</td></tr><tr><td><span class="badge b-red" title="beyond tolerance"><span class="i" aria-hidden="true">✕</span>Red</span></td><td>beyond tolerance</td><td>replaced (the old one is archived)</td></tr><tr><td><span class="badge b-black" title="did not build / crashed / no output"><span class="i" aria-hidden="true">⊘</span>Black</span></td><td>did not build / crashed / no output</td><td>unchanged (nothing to promote)</td></tr><tr><td><span class="badge b-new" title="baseline (no comparison)"><span class="i" aria-hidden="true">★</span>New</span></td><td>baseline (no comparison)</td><td>this run&#x27;s output</td></tr></tbody></table></div>
+<p>A test is reproducible if it is <b>bitwise identical</b>, or <b>within tolerance</b>: every
+variable's maximum relative error is at or below the test's tolerance (default 10<sup>-10</sup>;
+DiskGalaxy 1%, as its particles are not bitwise reproducible on GPUs). Beyond tolerance, NaNs, a
+missing variable or a different grid structure is red. There is no rerun: a test that stops
+being reproducible is a failure to look at. Lights are shown with an icon as well as a colour.</p></section>
+<section class="card prose"><h2>Reading the dashboard</h2>
+<ul>
+<li><b>Banner</b>: the latest night's overall light (the worst test), its PR, and
+&ldquo;<i>test</i> broken by #N&rdquo; for failures whose breaking PR was found.</li>
+<li><b>Latest run</b>: one row per test: maximum relative and absolute errors and the variable
+where they occur, step and simulation time of the run vs the benchmark, and wall time. Click a
+column header to sort, a test name for its details.</li>
+<li><b>History</b>: one row per test and one column per <b>PR</b> (most recent on the right).
+Commits are named by their PR number. Normally a night is a single column, its last PR. A night
+with a failure adds two columns before it: <b>✓ #N</b>, the last reproducible PR (it still
+reproduces the previous benchmark), and <b>✕ #M</b>, the breaking PR. Tests that were not run at those PRs are
+shown hollow. Nights are separated by a small gap; hover over a cell or label for the PR title
+and the date, click it for the run page.</li>
+<li><b>Run pages</b>: per-variable errors for every test (✓ identical, ≈ within tolerance,
+✕ beyond), the comparison output, the tail of the run log, the <b>Breaking PRs</b> table (last
+reproducible PR, breaking PR, and the errors across that single PR), the PRs merged since the
+previous night, and the agent's analysis.</li>
+<li><b>Reproducibility scans</b>: on-demand audits of a range of PRs that list every PR breaking
+any test's reproducibility relative to the PR before it. Every test runs at the two ends of the
+range; only tests that differ are bisected.</li>
+</ul>
+<p class="meta">Older reports from the previous regression system:
+<a href="https://quokka-astro.github.io/regression-testing-results/">legacy regtest tables</a>. The site is generated by qreg; full logs and
+plotfiles stay on the regression machine.</p></section></div></body></html>
